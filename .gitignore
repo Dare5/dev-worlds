@@ -1,0 +1,8 @@
+# local tooling — not part of the site
+.claude/
+node_modules/
+
+# never commit Google/OAuth downloads or other secrets
+client_secret*.json
+*.env
+.env*

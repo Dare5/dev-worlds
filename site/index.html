@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dev Worlds</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Patrick+Hand&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f6eeda;--card:#fffaf0;--ink:#241f1a;--muted:#6c6253;--line:#e3d6ba;
+  --rule:#e7dcc2;--shelf:#caa06a;--shelf-dark:#a97e49;--accent:#e4572e;
+  --gold:#e8b23a;--good:#2e7d4f;--lock:#b4a68a;
+  --hand:"Patrick Hand","Comic Sans MS",cursive;
+  --disp:"Luckiest Guy","Patrick Hand",cursive;
+  --type:"Special Elite","Courier New",monospace;
+  /* per-world accents */
+  --backend-bg:#1b1d22;--backend-ink:#f3e7de;--backend-ac:#e4572e;
+  --frontend-bg:#2b6cb0;--frontend-ink:#fff;--frontend-ac:#ffd23f;
+  --system-bg:#1f2a63;--system-ink:#fdf6e3;--system-ac:#f2b705;
+  --ai-bg:#0f3b3a;--ai-ink:#eafff9;--ai-ac:#ffd60a;
+  --data-bg:#2e2a22;--data-ink:#f1e8d6;--data-ac:#c79a5b;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;
+  --paper:#1a1712;--card:#241f18;--ink:#f0e7d6;--muted:#a89a80;--line:#39311f;
+  --rule:#2e2717;--shelf:#6b4e2c;--shelf-dark:#4d381f;--lock:#5a4f3b;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --paper:#1a1712;--card:#241f18;--ink:#f0e7d6;--muted:#a89a80;--line:#39311f;
+  --rule:#2e2717;--shelf:#6b4e2c;--shelf-dark:#4d381f;--lock:#5a4f3b;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--paper);color:var(--ink);font-family:var(--hand);font-size:18px;line-height:1.5;
+  background-image:radial-gradient(circle at 20% 10%,rgba(255,255,255,.06),transparent 40%);
+  overflow:hidden;
+}
+button{font:inherit;color:inherit;cursor:pointer}
+img,svg{max-width:100%;display:block}
+.app{height:100%;max-width:720px;margin:0 auto;display:flex;flex-direction:column;position:relative;background:var(--paper);box-shadow:0 0 40px rgba(0,0,0,.12)}
+
+/* ---- top bar ---- */
+.top{flex:none;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;border-bottom:2px solid var(--line);background:var(--paper);z-index:5}
+.brand{font-family:var(--disp);font-size:24px;letter-spacing:.5px;color:var(--ink);display:flex;align-items:center;gap:8px}
+.brand .spark{color:var(--accent)}
+.top .grow{flex:1}
+.iconbtn{width:40px;height:40px;border:2px solid var(--line);border-radius:12px 9px 13px 8px;background:var(--card);display:grid;place-items:center;padding:0}
+.iconbtn svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.streak{display:flex;align-items:center;gap:5px;font-family:var(--type);font-size:13px;color:var(--muted);border:2px solid var(--line);border-radius:20px;padding:5px 11px;background:var(--card)}
+.streak b{color:var(--accent);font-weight:400}
+
+/* ---- scroll area + screens ---- */
+.stage{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;position:relative}
+.screen{display:none;padding:18px 16px 24px;animation:fade .25s ease}
+.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+h1.h{font-family:var(--disp);font-size:30px;margin:4px 0 2px;line-height:1.05;transform:rotate(-1deg)}
+.sub{color:var(--muted);margin:0 0 16px}
+.crumb{display:flex;align-items:center;gap:8px;font-family:var(--type);font-size:13px;color:var(--muted);margin-bottom:12px;flex-wrap:wrap}
+.crumb button{background:none;border:none;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:0}
+.back{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);background:var(--card);border-radius:11px 8px 12px 9px;padding:7px 13px;font-size:16px;margin-bottom:14px}
+.back svg{width:16px;height:16px;stroke:var(--ink);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---- search ---- */
+.searchwrap{position:relative;margin:0 0 18px}
+.searchwrap input{width:100%;font-family:var(--hand);font-size:17px;padding:12px 14px 12px 42px;border:2.5px solid var(--line);border-radius:14px 10px 15px 9px;background:var(--card);color:var(--ink)}
+.searchwrap svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:20px;height:20px;stroke:var(--muted);fill:none;stroke-width:2}
+
+/* ---- continue card ---- */
+.continue{display:flex;align-items:center;gap:14px;background:var(--backend-bg);color:var(--backend-ink);border-radius:16px;padding:14px 16px;margin:0 0 24px;box-shadow:4px 5px 0 rgba(0,0,0,.18);cursor:pointer;position:relative;overflow:hidden}
+.continue .mini-cov{flex:none;width:52px;height:68px;border-radius:5px;background:linear-gradient(160deg,#2a2d35,#15161a);border:1.5px solid rgba(255,255,255,.15);display:grid;place-items:center}
+.continue .mini-cov svg{width:30px;height:30px}
+.continue .c-body{flex:1;min-width:0}
+.continue .c-k{font-family:var(--type);font-size:11px;letter-spacing:1px;text-transform:uppercase;opacity:.6}
+.continue .c-t{font-family:var(--disp);font-size:19px;margin:2px 0}
+.continue .c-s{font-size:14px;opacity:.85}
+.continue .c-go{font-family:var(--type);font-size:13px;border:1.5px solid rgba(255,255,255,.4);border-radius:20px;padding:6px 12px;white-space:nowrap}
+
+.sec-k{font-family:var(--type);font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin:0 0 12px;display:flex;align-items:center;gap:10px}
+.sec-k::after{content:"";flex:1;height:2px;background:var(--line)}
+
+/* ---- shelf of covers ---- */
+.shelf{display:grid;grid-template-columns:repeat(2,1fr);gap:18px 16px;margin-bottom:10px}
+@media(min-width:560px){.shelf{grid-template-columns:repeat(3,1fr)}}
+.shelf-unit{position:relative}
+.cover{position:relative;aspect-ratio:3/4;border-radius:6px 10px 10px 6px;overflow:hidden;box-shadow:5px 7px 0 rgba(0,0,0,.16),0 2px 6px rgba(0,0,0,.2);border:0;padding:0;width:100%;text-align:left;transform:rotate(-1deg);transition:transform .15s,box-shadow .15s}
+.shelf-unit:nth-child(even) .cover{transform:rotate(1deg)}
+.cover:hover,.cover:focus-visible{transform:translateY(-4px) rotate(0);box-shadow:7px 10px 0 rgba(0,0,0,.2),0 4px 10px rgba(0,0,0,.25)}
+.cover::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:rgba(0,0,0,.25);box-shadow:inset -2px 0 3px rgba(0,0,0,.3)}
+.cover .cv-in{position:absolute;inset:0;padding:12px 12px 12px 16px;display:flex;flex-direction:column}
+.cover .cv-motif{flex:1;display:grid;place-items:center;min-height:0}
+.cover .cv-motif svg{width:74%;height:auto;max-height:100%}
+.cover .cv-world{font-family:var(--type);font-size:9.5px;letter-spacing:.5px;text-transform:uppercase;opacity:.75}
+.cover .cv-title{font-family:var(--disp);font-size:clamp(17px,5.4vw,23px);line-height:.98;margin:2px 0 4px}
+.cover .cv-tag{font-size:12.5px;opacity:.9;line-height:1.15}
+.cover .cv-chip{position:absolute;top:9px;right:9px;font-family:var(--type);font-size:9px;letter-spacing:.5px;padding:3px 7px;border-radius:20px;background:rgba(0,0,0,.35);color:#fff;display:flex;align-items:center;gap:4px}
+.cover .cv-bar{height:6px;border-radius:4px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:8px}
+.cover .cv-bar i{display:block;height:100%;background:currentColor}
+.ledge{height:14px;margin:2px 4px 0;border-radius:0 0 7px 7px;background:linear-gradient(var(--shelf),var(--shelf-dark));box-shadow:0 5px 7px rgba(0,0,0,.22),inset 0 2px 0 rgba(255,255,255,.18)}
+.cover.locked{filter:grayscale(.5) brightness(.9)}
+.cover.locked .cv-motif{opacity:.55}
+
+/* theme fills */
+.t-backend{background:radial-gradient(120% 80% at 50% -8%,rgba(255,255,255,.06),rgba(255,255,255,0) 58%),#1a1c22;color:var(--backend-ink)}
+.t-backend .cv-title{color:#fff}.t-backend .cv-bar i,.t-backend{--c:var(--backend-ac)}.t-backend .cv-tag{color:var(--backend-ac)}
+.t-frontend{background:linear-gradient(150deg,#2f7fd1,#1c5fa8);color:#fff}
+.t-frontend .cv-tag{color:var(--frontend-ac)}
+.t-system{background:radial-gradient(120% 100% at 50% 0,#2b3a86,#141b47);color:var(--system-ink)}
+.t-system .cv-tag{color:var(--system-ac)}
+.t-ai{background:radial-gradient(110% 90% at 60% 10%,#13514e,#0a2b2a);color:var(--ai-ink)}
+.t-ai .cv-tag{color:var(--ai-ac)}
+.t-data{background:linear-gradient(160deg,#39332a,#211d16);color:var(--data-ink)}
+.t-data .cv-tag{color:var(--data-ac)}
+.t-foundations{background:linear-gradient(155deg,#3a5145,#1f2d26);color:#eafaf0}.t-foundations .cv-tag{color:#8fe3b0}
+.t-devops{background:linear-gradient(155deg,#2d5f6e,#163640);color:#eafcff}.t-devops .cv-tag{color:#ffcf6b}
+.t-security{background:radial-gradient(120% 90% at 60% 0,#2a2340,#15101f);color:#f1ecff}.t-security .cv-tag{color:#9b8cff}
+.cover .cv-bar i{color:#fff}
+
+/* ---- book page ---- */
+.book-hero{border-radius:18px;padding:20px 18px;color:#fff;position:relative;overflow:hidden;margin-bottom:18px;box-shadow:4px 6px 0 rgba(0,0,0,.18)}
+.book-hero .bh-world{font-family:var(--type);font-size:12px;letter-spacing:1px;text-transform:uppercase;opacity:.8}
+.book-hero h1{font-family:var(--disp);font-size:34px;margin:4px 0 6px;line-height:1}
+.book-hero p{margin:0 0 14px;max-width:46ch;opacity:.95}
+.book-hero .bh-stats{display:flex;gap:18px;font-family:var(--type);font-size:12px;flex-wrap:wrap}
+.book-hero .bh-stats b{display:block;font-family:var(--disp);font-size:20px;font-weight:400}
+.book-hero .bh-motif{position:absolute;right:-10px;bottom:-10px;width:130px;opacity:.9;pointer-events:none}
+.book-hero .bh-motif svg{width:100%}
+
+.series-tabs{display:flex;gap:9px;overflow-x:auto;padding:2px 2px 10px;margin:0 -2px 6px;scrollbar-width:none}
+.series-tabs::-webkit-scrollbar{display:none}
+.stab{flex:none;border:2px solid var(--line);background:var(--card);border-radius:12px 9px 13px 8px;padding:9px 14px;font-size:15px;white-space:nowrap;display:flex;align-items:center;gap:7px}
+.stab.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.stab .dot{width:8px;height:8px;border-radius:50%;background:var(--lock)}
+.stab.done .dot{background:var(--good)}.stab.open .dot{background:var(--accent)}
+.stab small{font-family:var(--type);font-size:10px;opacity:.7}
+
+.series-head{margin:14px 0 6px}
+.series-head h2{font-family:var(--disp);font-size:22px;margin:0;transform:rotate(-.5deg)}
+.series-head .s-state{font-family:var(--type);font-size:12px;color:var(--muted)}
+.soon-note{border:2px dashed var(--line);border-radius:14px;padding:18px;text-align:center;color:var(--muted);margin-top:12px}
+.soon-note .big{font-family:var(--disp);font-size:20px;color:var(--ink);margin-bottom:4px}
+
+/* ---- chapter map ---- */
+.actlabel{font-family:var(--type);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin:22px 0 10px;display:flex;align-items:center;gap:10px}
+.actlabel::before{content:"";width:18px;height:2px;background:var(--accent)}
+.map{position:relative;margin-left:6px}
+.node{display:flex;align-items:center;gap:14px;position:relative;padding:7px 0}
+.node:not(:last-child)::after{content:"";position:absolute;left:21px;top:44px;width:2px;height:calc(100% - 20px);border-left:3px dotted var(--line)}
+.node .bub{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:var(--disp);font-size:17px;border:3px solid var(--line);background:var(--card);color:var(--muted);z-index:1}
+.node.done .bub{background:var(--good);border-color:var(--good);color:#fff}
+.node.open .bub{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 0 0 5px rgba(228,87,46,.18)}
+.node.locked .bub svg{width:18px;height:18px;stroke:var(--lock);fill:none;stroke-width:2}
+.node .n-body{flex:1;border:2px solid var(--line);background:var(--card);border-radius:12px 9px 13px 8px;padding:9px 13px;transition:transform .12s}
+.node.locked .n-body{opacity:.6}
+.node:not(.locked) .n-body:hover{transform:translateX(3px)}
+.node .n-t{font-size:17px;line-height:1.15}
+.node .n-s{font-family:var(--type);font-size:11px;color:var(--muted)}
+.node.open .n-body{border-color:var(--accent)}
+.node .n-badge{float:right;font-family:var(--type);font-size:10px;color:var(--good)}
+
+/* ---- reading view ---- */
+.read{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:4px 18px 18px;
+  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 31px,var(--rule) 31px,var(--rule) 32px);}
+.read .r-no{font-family:var(--type);font-size:12px;color:var(--muted);margin-top:16px}
+.read h1{font-family:var(--disp);font-size:28px;margin:4px 0 2px;transform:rotate(-1deg)}
+.read .r-world{font-family:var(--type);font-size:11px;color:var(--accent);letter-spacing:1px;text-transform:uppercase}
+.read h3{font-size:22px;margin:22px 0 6px;font-weight:400}
+.read p{margin:0 0 14px}
+.read .drop::first-letter{font-family:var(--disp);font-size:40px;float:left;line-height:.8;margin:6px 8px 0 0;color:var(--accent)}
+.read .hl{background:linear-gradient(100deg,transparent 2%,var(--gold) 4%,var(--gold) 96%,transparent 98%);color:#241f1a;padding:0 2px}
+.read .diag{border:2px solid var(--line);border-radius:10px;padding:10px;margin:14px 0;background:var(--paper)}
+.read .diag svg{width:100%;height:auto}
+.read .diag figcaption{font-family:var(--type);font-size:12px;color:var(--muted);margin-top:6px;text-align:center}
+.read .nb{border:2.5px solid var(--ink);border-radius:9px 14px 10px 13px;padding:4px 16px 14px;margin:18px 0}
+.read .nb h4{font-size:19px;text-decoration:underline wavy var(--accent);text-underline-offset:5px;font-weight:400}
+.play-cta{background:#17181d;color:#f3e7de;border-radius:14px;padding:18px;text-align:center;margin-top:20px;box-shadow:4px 5px 0 var(--ink)}
+.play-cta .p-k{font-family:var(--type);font-size:12px;letter-spacing:1px;opacity:.7}
+.play-cta .p-t{font-family:var(--disp);font-size:20px;margin:4px 0 12px}
+.bigbtn{display:inline-block;font-family:var(--type);font-size:18px;background:var(--accent);color:#fff;border:none;border-radius:10px;padding:13px 26px;box-shadow:0 4px 0 #a93d1d}
+.bigbtn:active{transform:translateY(2px);box-shadow:0 2px 0 #a93d1d}
+
+/* ---- game mock ---- */
+.gamewrap{background:#121318;border-radius:16px;overflow:hidden;box-shadow:4px 6px 0 rgba(0,0,0,.3)}
+.ghud{background:#0b0c0f;color:#ece7db;font-family:var(--type);padding:12px 14px;display:flex;align-items:center;gap:12px}
+.ghud .g-x{border:1.5px solid #4a4d55;border-radius:7px;background:none;color:#ece7db;font-size:13px;padding:5px 9px}
+.ghud .g-title{flex:1;font-size:12px;color:#9a948a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ghud .g-life{color:#ff8a7a;letter-spacing:2px}
+.ghud .g-time{font-size:24px}
+.gbody{padding:16px;color:#ece7db;font-family:var(--hand)}
+.gbody .g-sit{font-family:var(--type);font-size:12px;color:#9a948a;margin-bottom:4px}
+.gbody .g-scn{background:#1d1f26;border-radius:10px;padding:14px;font-size:17px;line-height:1.45;margin-bottom:14px}
+.gbody .g-scn b{color:#ffe08a;font-weight:400}
+.gopt{display:block;width:100%;text-align:left;background:#20232b;border:2px solid #343842;color:#ece7db;border-radius:10px;padding:12px 14px;margin-bottom:9px;font-size:16px;line-height:1.3}
+.gopt.right{border-color:#4bbf7e;background:#17331f}
+.gopt.wrong{border-color:#e4572e;background:#331a16}
+.gfb{min-height:20px;font-size:15px;margin-top:4px}
+.gfb .ok{color:#7fd6a0}.gfb .no{color:#ff8a7a}
+.dayo{background:none;border:none;color:#ece7db;text-decoration:underline wavy var(--accent);text-underline-offset:4px;font-size:15px;padding:8px 0 0}
+/* game clear + sign-in nudge */
+.gclear{background:#121318;border-radius:16px;padding:26px 20px;text-align:center;color:#ece7db;box-shadow:4px 6px 0 rgba(0,0,0,.3);animation:fade .3s ease}
+.gclear .gc-badge{font-family:var(--type);font-size:13px;letter-spacing:3px;color:#7fd6a0}
+.gclear .gc-ttl{font-family:var(--disp);font-size:30px;margin:8px 0 14px;color:#fff}
+.gclear .gc-story{font-size:19px;line-height:1.4;margin:0 auto 4px;max-width:30ch}
+.gclear .gc-story b{color:#ffe08a;font-weight:400}
+.gclear .gc-sync{border-top:1px dashed #3a3d44;margin-top:20px;padding-top:18px}
+.gclear .gc-sync .gc-k{font-family:var(--type);font-size:11px;letter-spacing:1.5px;color:#9a948a;text-transform:uppercase}
+.gclear .gc-sync p{font-size:16px;line-height:1.45;margin:8px auto 16px;max-width:32ch;color:#d9d2c4}
+.google-btn{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#1c1c1c;border:none;border-radius:10px;padding:12px 22px;font-family:var(--hand);font-size:17px;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.google-btn .gmark{width:22px;height:22px;border-radius:50%;background:conic-gradient(#ea4335 0 25%,#fbbc05 0 50%,#34a853 0 75%,#4285f4 0 100%);display:grid;place-items:center;color:#fff;font-family:var(--disp);font-size:13px}
+.guest-link{display:block;margin:14px auto 0;background:none;border:none;color:#9a948a;text-decoration:underline;text-underline-offset:3px;font-size:14px}
+.once-note{font-family:var(--type);font-size:10.5px;color:#6a6459;margin-top:16px;line-height:1.4}
+/* account card (Me tab) */
+.acct{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:2px solid var(--line);border-radius:14px 10px 15px 9px;background:var(--card);padding:14px 16px;margin:0 0 24px}
+.acct .ac-av{flex:none;width:46px;height:46px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-family:var(--disp);font-size:20px;color:var(--muted);overflow:hidden}
+.acct .ac-av img{width:100%;height:100%;object-fit:cover}
+.acct .ac-body{flex:1;min-width:140px}
+.acct .ac-k{font-family:var(--disp);font-size:18px;overflow-wrap:anywhere}
+.acct .ac-s{font-family:var(--type);font-size:12px;color:var(--muted)}
+.acct .ac-s.ok{color:var(--good)}
+.acct .ac-links{flex-basis:100%;display:flex;gap:18px;padding-top:4px}
+.acct .ac-links button{background:none;border:none;padding:0;color:var(--muted);text-decoration:underline;text-underline-offset:3px;font-size:15px}
+.acct .ac-links .danger{color:var(--accent)}
+
+/* ---- bottom nav ---- */
+.nav{flex:none;display:flex;border-top:2px solid var(--line);background:var(--paper);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+.nav button{flex:1;background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0;color:var(--muted);font-family:var(--type);font-size:10px;letter-spacing:.5px}
+.nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav button.on{color:var(--accent)}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--paper);font-size:15px;padding:11px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:20;max-width:90%;text-align:center;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+:focus-visible{outline:3px dashed var(--accent);outline-offset:2px}
+.note-banner{font-family:var(--type);font-size:11px;color:var(--muted);text-align:center;padding:6px;background:var(--card);border-bottom:1px solid var(--line)}
+/* about */
+.about .a-hero{margin:2px 0 18px}
+.about .a-hero h1{font-family:var(--disp);font-size:30px;margin:4px 0 2px;transform:rotate(-1deg)}
+.about .a-card{border:2.5px solid var(--ink);border-radius:10px 16px 11px 15px;padding:4px 18px 16px;margin:0 0 16px;background:var(--card);position:relative}
+.about .a-card:nth-child(even){transform:rotate(.4deg)}
+.about .a-card:nth-child(odd){transform:rotate(-.4deg)}
+.about .a-k{font-family:var(--type);font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--accent);margin-top:14px}
+.about .a-card h3{font-family:var(--disp);font-size:20px;font-weight:400;margin:4px 0 8px}
+.about .a-card p{margin:0 0 10px}
+.about .a-card .hl{background:linear-gradient(100deg,transparent 2%,var(--gold) 4%,var(--gold) 96%,transparent 98%);color:#241f1a;padding:0 2px}
+.about .worlds-row{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none}
+.about .worlds-row::-webkit-scrollbar{display:none}
+.about .wmini{flex:none;width:92px;text-align:center}
+.about .wmini .wm-cov{height:64px;border-radius:6px;display:grid;place-items:center;box-shadow:3px 4px 0 rgba(0,0,0,.15);margin-bottom:5px}
+.about .wmini .wm-cov svg{width:60%}
+.about .wmini .wm-t{font-size:13px;line-height:1.1}
+.about .wmini .wm-w{font-family:var(--type);font-size:9px;color:var(--muted)}
+.about .contact{background:#17181d;color:#f3e7de;border-radius:16px;padding:20px 18px;text-align:center;box-shadow:4px 5px 0 var(--ink);margin-top:4px}
+.about .contact h3{font-family:var(--disp);font-size:22px;margin:0 0 8px}
+.about .contact p{margin:0 0 14px;opacity:.9}
+.about .reach{color:#fff;font-weight:bold;text-decoration:underline wavy var(--accent);text-underline-offset:5px;font-size:19px}
+.about .ph-note{font-family:var(--type);font-size:11px;color:#9a948a;margin-top:12px}
+.about .a-end{text-align:center;font-family:var(--disp);font-size:22px;margin:22px 0 6px;transform:rotate(-1deg)}
+.about .a-end button{font-family:var(--disp);font-size:22px;background:none;border:none;color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+</style>
+
+<div class="app">
+  <div class="note-banner">Interactive prototype · tap anything · covers only, no written content yet</div>
+  <header class="top">
+    <div class="brand">Dev<span class="spark">·</span>Worlds</div>
+    <div class="grow"></div>
+    <div class="streak" title="Day streak" id="streakChip" style="display:none">🔥 <b id="streakCount">0</b></div>
+    <button class="iconbtn" id="themeBtn" aria-label="Toggle theme"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></svg></button>
+  </header>
+
+  <div class="stage" id="stage">
+    <!-- HOME -->
+    <section class="screen on" id="scr-home">
+      <h1 class="h">Pick a world.</h1>
+      <p class="sub">Every field of software is a book. Every book is an adventure. Clear the games, learn for real.</p>
+      <div class="searchwrap">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+        <input id="search" placeholder="Search worlds…" autocomplete="off">
+      </div>
+      <div class="continue" id="continueCard">
+        <div class="mini-cov"><svg viewBox="0 0 40 40" fill="none" stroke="#e4572e" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><rect x="7" y="20" width="8" height="13" fill="#2c2f39"/><rect x="16" y="12" width="8" height="21" fill="#2c2f39"/><rect x="25" y="17" width="8" height="16" fill="#2c2f39"/><path d="M5 33h30"/></svg></div>
+        <div class="c-body">
+          <div class="c-k">Continue</div>
+          <div class="c-t" id="contT">Backend · Prologue</div>
+          <div class="c-s" id="contS">The Silent City</div>
+        </div>
+        <div class="c-go">Resume ▸</div>
+      </div>
+      <p class="sec-k">Your shelf</p>
+      <div class="shelf" id="shelf"></div>
+      <p class="sec-k" style="margin-top:26px">Coming to the shelf</p>
+      <div class="shelf" id="soonShelf"></div>
+      <p class="sub" style="text-align:center;margin-top:18px;font-size:15px">More worlds are being written. New books appear here as they're ready.</p>
+    </section>
+
+    <!-- BOOK -->
+    <section class="screen" id="scr-book"></section>
+    <!-- SERIES/CHAPTERS rendered inside book -->
+    <!-- READING -->
+    <section class="screen" id="scr-read"></section>
+    <!-- GAME -->
+    <section class="screen" id="scr-game"></section>
+
+    <!-- SHELF TAB (all books) -->
+    <section class="screen" id="scr-allshelf">
+      <h1 class="h">All worlds</h1>
+      <p class="sub">The full library, live and upcoming.</p>
+      <div class="shelf" id="allShelf"></div>
+    </section>
+    <!-- ABOUT TAB -->
+    <section class="screen about" id="scr-about">
+      <div class="a-hero">
+        <h1>Wait — what is this place?</h1>
+        <p class="sub">The honest answer, no corporate nonsense.</p>
+      </div>
+      <div class="a-card">
+        <div class="a-k">The idea</div>
+        <h3>Learn the hard stuff without the pressure.</h3>
+        <p>Backend, AI, system design — the useful things usually feel like <i>homework</i>: dry docs, walls of jargon, and that quiet voice saying everyone gets this but you.</p>
+        <p>Dev Worlds throws that out. Here you don't <i>study</i> a topic — you survive it, build it, solve it. You learn the way you binge a good show: <span class="hl">because you can't wait to see what happens next.</span> No grades. No deadlines. No pressure.</p>
+      </div>
+      <div class="a-card">
+        <div class="a-k">The twist</div>
+        <h3>Every world is built on a movie you already love.</h3>
+        <p>Each field becomes its own adventure, modelled on something familiar — so a scary topic arrives wearing a costume you already trust.</p>
+        <div class="worlds-row" id="aboutWorlds"></div>
+        <p style="margin-top:6px">Different world each time. Same promise: it's genuinely fun, and it's genuinely real backend, AI and code underneath.</p>
+      </div>
+      <div class="a-card">
+        <div class="a-k">How it works</div>
+        <h3>Read the story. Beat the game. Unlock the next.</h3>
+        <p><b>Read a chapter</b> — a proper story, tense and funny, that teaches the concept without you noticing you're learning.</p>
+        <p><b>Then play its game</b> — not a replay of the story, but a <i>new</i> problem you can only crack if you truly understood. That's the whole trick: in real life the tutorial is never the test.</p>
+        <p>Clear it, and the next chapter opens. Simple as that.</p>
+      </div>
+      <div class="contact">
+        <h3>Got an idea? A bug? A favourite movie?</h3>
+        <p>If you've got thoughts, comments, or a show you think should become a world — or you just want to say hi — <a class="reach" href="https://x.com/devworlds" target="_blank" rel="noopener">reach out directly</a>. I actually read them.</p>
+        <div class="ph-note">(placeholder link → swap for your real @handle later)</div>
+      </div>
+      <div class="a-end">Now go <button onclick="resetStack();show('scr-home',false)">pick a world ▸</button></div>
+    </section>
+
+    <!-- ME TAB -->
+    <section class="screen" id="scr-me">
+      <h1 class="h">Your journey</h1>
+      <p class="sub" id="meSub">Progress saves automatically on this device.</p>
+      <div class="acct" id="acct"></div>
+      <div class="continue" id="meCard" style="cursor:default">
+        <div class="mini-cov"><svg viewBox="0 0 40 40" fill="none" stroke="#e4572e" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><rect x="7" y="20" width="8" height="13" fill="#2c2f39"/><rect x="16" y="12" width="8" height="21" fill="#2c2f39"/><rect x="25" y="17" width="8" height="16" fill="#2c2f39"/><path d="M5 33h30"/></svg></div>
+        <div class="c-body"><div class="c-k">In progress</div><div class="c-t">Backend</div><div class="c-s" id="meProgress">0 of 22 chapters cleared · Series 1</div></div>
+      </div>
+      <p class="sec-k">Badges</p>
+      <div id="badges" style="display:flex;gap:12px;flex-wrap:wrap"></div>
+      <p class="sec-k" style="margin-top:24px">Stats</p>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+        <div style="border:2px solid var(--line);border-radius:12px;padding:14px;text-align:center;background:var(--card)"><div style="font-family:var(--disp);font-size:26px" id="statGames">0</div><div style="font-family:var(--type);font-size:11px;color:var(--muted)">GAMES CLEARED</div></div>
+        <div style="border:2px solid var(--line);border-radius:12px;padding:14px;text-align:center;background:var(--card)"><div style="font-family:var(--disp);font-size:26px" id="statStreak">0</div><div style="font-family:var(--type);font-size:11px;color:var(--muted)">DAY STREAK</div></div>
+        <div style="border:2px solid var(--line);border-radius:12px;padding:14px;text-align:center;background:var(--card)"><div style="font-family:var(--disp);font-size:26px" id="statWorlds">0</div><div style="font-family:var(--type);font-size:11px;color:var(--muted)">WORLD STARTED</div></div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="nav" id="nav">
+    <button data-tab="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Home</button>
+    <button data-tab="allshelf"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="16" rx="1"/><path d="M17 5l4 1-3 15-4-1"/></svg>Shelf</button>
+    <button data-tab="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>Search</button>
+    <button data-tab="about"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".6" fill="currentColor"/></svg>About</button>
+    <button data-tab="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Me</button>
+  </nav>
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- backend wiring: config → Supabase client (optional; site works without it) → progressStore -->
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.0/dist/umd/supabase.js"></script>
+<script src="progress-store.js"></script>
+<script>
+/* ---------------- motifs (inline SVG per world) ---------------- */
+const MOTIF={
+ backend:`<svg viewBox="0 0 100 100" fill="none" stroke="#e4572e" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><rect x="17" y="50" width="20" height="33" rx="1.5" fill="#2c2f39"/><rect x="41" y="30" width="20" height="53" rx="1.5" fill="#2c2f39"/><rect x="65" y="44" width="20" height="39" rx="1.5" fill="#2c2f39"/><path d="M12 83 H88"/><circle cx="51" cy="22" r="3.5" fill="#e4572e" stroke="none"/><path d="M51 25 v5"/><g fill="#e4572e" stroke="none"><rect x="23" y="58" width="4.5" height="4.5"/><rect x="23" y="69" width="4.5" height="4.5"/><rect x="47" y="40" width="4.5" height="4.5"/><rect x="55" y="40" width="4.5" height="4.5"/><rect x="47" y="52" width="4.5" height="4.5"/><rect x="55" y="52" width="4.5" height="4.5"/><rect x="47" y="64" width="4.5" height="4.5"/><rect x="55" y="64" width="4.5" height="4.5"/><rect x="71" y="52" width="4.5" height="4.5"/><rect x="71" y="63" width="4.5" height="4.5"/></g></svg>`,
+ frontend:`<svg viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"><rect x="18" y="22" width="30" height="18" rx="3" fill="#ffd23f" stroke="#1c5fa8"/><rect x="52" y="22" width="30" height="18" rx="3" fill="#e63946" stroke="#1c5fa8"/><rect x="30" y="44" width="40" height="18" rx="3" fill="#2ec4b6" stroke="#1c5fa8"/><circle cx="26" cy="20" r="3" fill="#ffd23f" stroke="#1c5fa8"/><circle cx="60" cy="20" r="3" fill="#e63946" stroke="#1c5fa8"/><path d="M34 70l10 10 22-22" stroke="#fff" stroke-width="3"/></svg>`,
+ system:`<svg viewBox="0 0 100 100" fill="none" stroke="#f2b705" stroke-width="2.4" stroke-linejoin="round"><path d="M50 14l28 10v18c0 18-12 30-28 36-16-6-28-18-28-36V24z" fill="#223079"/><circle cx="50" cy="42" r="9"/><path d="M50 51v16M41 46l-12 6M59 46l12 6"/><circle cx="29" cy="58" r="4"/><circle cx="71" cy="58" r="4"/></svg>`,
+ ai:`<svg viewBox="0 0 100 100" fill="none" stroke="#ffd60a" stroke-width="2.4" stroke-linejoin="round"><circle cx="50" cy="50" r="30" fill="#0d3b39"/><path d="M20 50h60"/><circle cx="50" cy="50" r="9" fill="#0d3b39"/><circle cx="50" cy="50" r="3" fill="#ffd60a" stroke="none"/><path d="M38 34l-6-8M62 34l6-8" stroke="#2ec4b6"/><path d="M30 68l-6 6M70 68l6 6" stroke="#2ec4b6" stroke-dasharray="2 3"/></svg>`,
+ data:`<svg viewBox="0 0 100 100" fill="none" stroke="#c79a5b" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><circle cx="44" cy="44" r="22" fill="#2e2a22"/><path d="M60 60l18 18"/><circle cx="36" cy="40" r="2.5" fill="#c79a5b" stroke="none"/><circle cx="50" cy="36" r="2.5" fill="#c79a5b" stroke="none"/><circle cx="46" cy="52" r="2.5" fill="#c79a5b" stroke="none"/><path d="M36 40l14-4M50 36l-4 16" stroke-dasharray="2 3"/></svg>`,
+ foundations:`<svg viewBox="0 0 100 100" fill="none" stroke="#8fe3b0" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M50 16l30 14-30 14-30-14z" fill="#223029"/><path d="M26 44l24 11 24-11M26 58l24 11 24-11"/><circle cx="50" cy="30" r="2.5" fill="#8fe3b0" stroke="none"/></svg>`,
+ devops:`<svg viewBox="0 0 100 100" fill="none" stroke="#ffcf6b" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><circle cx="50" cy="50" r="22" fill="#173640"/><path d="M50 32v-8M50 76v-8M32 50h-8M76 50h-8M63 37l6-6M31 69l6-6M37 37l-6-6M69 69l-6-6"/><circle cx="50" cy="50" r="8"/></svg>`,
+ security:`<svg viewBox="0 0 100 100" fill="none" stroke="#9b8cff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M50 16l26 9v20c0 17-11 28-26 34-15-6-26-17-26-34V25z" fill="#1c1630"/><rect x="40" y="46" width="20" height="16" rx="2"/><path d="M44 46v-4a6 6 0 0 1 12 0v4"/></svg>`
+};
+const FUTURE=[
+ {id:"foundations",title:"Foundations",world:"???",tag:"Programming & CS basics",theme:"foundations",status:"future"},
+ {id:"devops",title:"DevOps & Cloud",world:"???",tag:"Ship it & keep it alive",theme:"devops",status:"future"},
+ {id:"security",title:"Cybersecurity",world:"???",tag:"Attack & defence",theme:"security",status:"future"}
+];
+/* ---------------- data ---------------- */
+// Each chapter: [display number, title, PERMANENT ID].
+// ⚠️ The id (3rd field) is what saved progress is keyed by. It is write-once:
+// never rename it and never reuse an old one for a different chapter. Renaming
+// the title or reordering chapters on screen is always safe.
+const ACTS={
+ 1:[["Prologue","The Silent City","prologue"],["1","The Sealed Envelope","sealed-envelope"],["2","The Address Oracle","address-oracle"],["3","The Handshake Bridge","handshake-bridge"],["4","The Menu Hall","menu-hall"],["5","The Forgetful Guard","forgetful-guard"],
+    ["6","The Wristband & the VIP List","wristband-vip-list"],["7","The Salted Book","salted-book"],["8","The Poisoned Letter","poisoned-letter"],
+    ["9","The Endless Archive","endless-archive"],["10","The Copies That Lied","copies-that-lied"],["11","The Million-Page Book","million-page-book"],["12","All or Nothing","all-or-nothing"],["13","The Shapeless Vault","shapeless-vault"],["14","The Endless Scroll","endless-scroll"],
+    ["15","The Whispering Library","whispering-library"],["16","The Waiting Room","waiting-room"],["17","The Elevator","elevator"],["18","The Token Gate","token-gate"],["19","The Black Box","black-box"],["20","The Secret Drawer","secret-drawer"],
+    ["!","The Night the Server Fell","night-the-server-fell"]]
+};
+const ACTGROUPS=[["Act I · The Messengers",0,5],["Act II · The First Gates",6,8],["Act III · The Vaults",9,14],["Act IV · Survival Skills",15,20],["Finale",21,21]];
+const BOOKS=[
+ {id:"backend",title:"Backend",world:"The Silent City",tag:"Survival thriller",theme:"backend",status:"live",pct:18,
+  blurb:"Welcome to <b>The Silent City</b> — a place that looks like home but is secretly a living machine, where every door is a deadly game and your timer never stops. It's <i>Alice in Borderland</i>, except surviving each game quietly turns you into a real backend engineer. Just don't hit zero.",
+  series:[{n:1,title:"Arrival",state:"open",ch:"22 chapters",note:"The basics: requests, APIs, databases, caching."},
+    {n:2,title:"The City Grows",state:"soon",note:"Scaling, load balancers, CDNs, sharding, queues."},
+    {n:3,title:"The Clocktower",state:"soon",note:"Concurrency, races, locks, deadlock."},
+    {n:4,title:"The Divided Kingdoms",state:"soon",note:"Microservices, CAP, consensus, event sourcing."},
+    {n:5,title:"The Gates of Trust",state:"soon",note:"OAuth, JWT, TLS, XSS, CSRF, secrets."},
+    {n:6,title:"The Watchers",state:"soon",note:"Observability, CI/CD, Docker, Kubernetes."},
+    {n:7,title:"The Deep Archive",state:"soon",note:"Storage engines, indexes, OLTP vs OLAP, streams."}]},
+ {id:"frontend",title:"Frontend",world:"Brick by Brick",tag:"Comedy adventure",theme:"frontend",status:"soon",pct:0,
+  blurb:"Welcome to <b>Brick by Brick</b>, where you build the world everyone else gets to see — snapping loose pieces into something real. Think <i>The LEGO Movie</i>, if every brick you mastered turned you into a frontend developer. Grab a piece; let's build.",
+  series:[{n:1,title:"The Three Materials",state:"soon",note:"HTML, CSS, the browser & the DOM."},
+    {n:2,title:"Bringing It to Life",state:"soon",note:"JavaScript, events, forms, changing the page."},
+    {n:3,title:"Thinking in Pieces",state:"soon",note:"Components & frameworks, props & state."},
+    {n:4,title:"Talking to the Kitchen",state:"soon",note:"Calling APIs, loading & error states, auth."},
+    {n:5,title:"Beautiful & For Everyone",state:"soon",note:"Responsive layout, accessibility, performance."}]},
+ {id:"system",title:"System Design",world:"The Assembly",tag:"Superhero epic",theme:"system",status:"soon",pct:0,
+  blurb:"Welcome to <b>The Assembly</b>. One hero was never enough — the threat is too big and the city too fragile. Gather the right specialists and make them fight as one. Very <i>Avengers</i>, except the team you assemble is a real, scalable system. Assemble.",
+  series:[{n:1,title:"The Building Blocks",state:"soon",note:"Servers, databases, caches, queues: the components."},
+    {n:2,title:"Designing for Scale",state:"soon",note:"Scaling, sharding, replication, CDNs."},
+    {n:3,title:"Consistency & Coordination",state:"soon",note:"CAP, consensus, distributed transactions."},
+    {n:4,title:"Talking Between Parts",state:"soon",note:"Sync vs async, queues, event-driven design."},
+    {n:5,title:"Built to Survive",state:"soon",note:"Redundancy, failover, circuit breakers."},
+    {n:6,title:"The Big Builds",state:"soon",note:"Design a chat app, a feed, a URL shortener."}]},
+ {id:"ai",title:"AI & LLMs",world:"Sparkwood",tag:"Adventure fantasy",theme:"ai",status:"soon",pct:0,
+  blurb:"Welcome to <b>Sparkwood</b>, where minds are caught young, trained through battles, and evolve into something far more powerful. It's <i>Pokémon</i> — except every creature you raise is a real model learning to think. Your first one is waiting in the tall grass.",
+  series:[{n:1,title:"Foundations",state:"soon",note:"What ML is: data, training vs inference, models."},
+    {n:2,title:"How Machines Learn",state:"soon",note:"Neural nets, gradient descent, overfitting."},
+    {n:3,title:"Language & LLMs",state:"soon",note:"Tokens, embeddings, transformers, prompting."},
+    {n:4,title:"Building with AI",state:"soon",note:"RAG, fine-tuning, agents & tools, evaluation."},
+    {n:5,title:"AI in the Wild",state:"soon",note:"Deployment, monitoring, drift, cost, safety."}]},
+ {id:"data",title:"Data Science",world:"Whodunit",tag:"Detective mystery",theme:"data",status:"soon",pct:0,
+  blurb:"Welcome to <b>Whodunit</b>, where every messy pile of data is a crime scene and the truth hides in plain sight. Ignore the noise, follow the clues, name what really happened. It's <i>Sherlock</i> — but your magnifying glass is data, and the data always leaves a trace.",
+  series:[{n:1,title:"Foundations",state:"soon",note:"Data, datasets, cleaning, exploration."},
+    {n:2,title:"Thinking in Numbers",state:"soon",note:"Distributions, correlation, significance, bias."},
+    {n:3,title:"Learning from Data",state:"soon",note:"Regression, classification, clustering."},
+    {n:4,title:"Telling the Story",state:"soon",note:"Visualisation, dashboards, communicating."},
+    {n:5,title:"Data at Scale",state:"soon",note:"Pipelines, big data, data-engineering basics."}]}
+];
+const byId=id=>BOOKS.find(b=>b.id===id);
+
+/* ---------------- progress ----------------
+ * progressStore lives in progress-store.js (the wiring). The UI only calls it.
+ * Chapters are identified by their permanent id (3rd field of ACTS).        */
+const BACKEND_S1_ORDER=ACTS[1].map(c=>c[2]);    // ["prologue","sealed-envelope",...]
+const BACKEND_S1_TOTAL=BACKEND_S1_ORDER.length; // 22
+const chapterById=id=>ACTS[1].find(c=>c[2]===id);
+// Phase 1 saved progress under display numbers ("backend|1|3"); map them to permanent ids once
+const LEGACY_IDS=Object.fromEntries(ACTS[1].map(c=>["backend|1|"+c[0],"backend|1|"+c[2]]));
+// % of Backend Series 1 cleared (other books stay at their static pct for now)
+function bookPct(b){
+  if(b.id==="backend")return Math.round(progressStore.clearedCount("backend",1,BACKEND_S1_ORDER)/BACKEND_S1_TOTAL*100);
+  return b.pct;
+}
+
+/* ---------------- helpers ---------------- */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function el(t,c,html){const e=document.createElement(t);if(c)e.className=c;if(html!=null)e.innerHTML=html;return e;}
+let navStack=[];
+function show(id,push=true){
+  $$(".screen").forEach(s=>s.classList.remove("on"));
+  const s=document.getElementById(id);s.classList.add("on");
+  $("#stage").scrollTop=0;
+  if(push)navStack.push(id);
+  // sync bottom tab
+  const tabFor={ "scr-home":"home","scr-allshelf":"allshelf","scr-me":"me","scr-about":"about"};
+  $$("#nav button").forEach(b=>b.classList.toggle("on",tabFor[id]===b.dataset.tab));
+}
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("show"),1800);}
+
+/* ---------------- covers ---------------- */
+function coverCard(b){
+  const unit=el("div","shelf-unit");
+  const btn=el("button","cover t-"+b.theme+(b.status==="live"?"":" locked"));
+  btn.style.color="#fff";
+  const pct=bookPct(b);
+  const chip = b.status==="live"
+     ? `<span class="cv-chip">● ${pct}%</span>`
+     : (b.status==="future" ? `<span class="cv-chip">LATER</span>` : `<span class="cv-chip">SOON</span>`);
+  btn.innerHTML=`${chip}
+   <div class="cv-in">
+     <div class="cv-motif">${MOTIF[b.theme]}</div>
+     <div class="cv-world">${b.world}</div>
+     <div class="cv-title">${b.title}</div>
+     <div class="cv-tag">${b.tag}</div>
+     ${b.status==="live"?`<div class="cv-bar"><i style="width:${pct}%"></i></div>`:``}
+   </div>`;
+  if(b.status==="future")btn.onclick=()=>toast(b.title+" is a future world — coming to the shelf later.");
+  else btn.onclick=()=>openBook(b.id);
+  unit.appendChild(btn);
+  unit.appendChild(el("div","ledge"));
+  return unit;
+}
+function renderShelf(filter=""){
+  const f=filter.trim().toLowerCase();
+  const match=b=>!f||[b.title,b.world,b.tag].join(" ").toLowerCase().includes(f);
+  const sh=$("#shelf");sh.innerHTML="";BOOKS.filter(match).forEach(b=>sh.appendChild(coverCard(b)));
+  const ss=$("#soonShelf");ss.innerHTML="";FUTURE.filter(match).forEach(b=>ss.appendChild(coverCard(b)));
+  const all=$("#allShelf");if(all){all.innerHTML="";[...BOOKS,...FUTURE].forEach(b=>all.appendChild(coverCard(b)));}
+}
+
+/* ---------------- book page ---------------- */
+let curBook=null,curSeries=1,curChapter=null;
+function openBook(id){
+  curBook=byId(id);curSeries=curBook.series.find(s=>s.state==="open")?.n||1;
+  const b=curBook;
+  const acc=getComputedStyle(document.documentElement).getPropertyValue("--"+b.theme+"-ac");
+  const scr=$("#scr-book");
+  scr.innerHTML=`
+   <button class="back" onclick="goBack()"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg> Shelf</button>
+   <div class="book-hero t-${b.theme}">
+     <div class="bh-world">${b.world} · ${b.tag}</div>
+     <h1>${b.title}</h1>
+     <p>${b.blurb}</p>
+     <div class="bh-stats">
+       <div><b>${b.series.length}</b>SERIES</div>
+       <div><b>${b.status==="live"?"22":"—"}</b>CH · SERIES 1</div>
+       <div><b>${b.status==="live"?bookPct(b)+"%":"0%"}</b>COMPLETE</div>
+     </div>
+   </div>
+   <p class="sec-k">Series</p>
+   <div class="series-tabs" id="seriesTabs"></div>
+   <div id="seriesBody"></div>`;
+  renderSeriesTabs();renderSeries();
+  show("scr-book");
+}
+function renderSeriesTabs(){
+  const wrap=$("#seriesTabs");wrap.innerHTML="";
+  curBook.series.forEach(s=>{
+    const t=el("button","stab "+(s.state==="open"?"open":s.state==="done"?"done":"")+(s.n===curSeries?" on":""));
+    t.innerHTML=`<span class="dot"></span>Series ${s.n}<small>${s.state==="open"?"OPEN":"SOON"}</small>`;
+    t.onclick=()=>{curSeries=s.n;renderSeriesTabs();renderSeries();};
+    wrap.appendChild(t);
+  });
+}
+function renderSeries(){
+  const s=curBook.series.find(x=>x.n===curSeries);
+  const body=$("#seriesBody");body.innerHTML="";
+  const head=el("div","series-head",`<h2>Series ${s.n}: ${s.title}</h2><div class="s-state">${s.note||""}</div>`);
+  body.appendChild(head);
+  if(curBook.id==="backend"&&s.state==="open"){
+    // real chapter map
+    ACTGROUPS.forEach(([label,from,to])=>{
+      body.appendChild(el("div","actlabel",label));
+      const map=el("div","map");
+      ACTS[1].forEach(c=>{
+        const num=c[0]==="Prologue"?0:(c[0]==="!"?21:parseInt(c[0]));
+        if(num<from||num>to)return;
+        const st=progressStore.chapterStatus("backend",1,c[2],BACKEND_S1_ORDER);
+        const node=el("div","node "+st);
+        const bub = st==="locked"
+          ? `<div class="bub"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>`
+          : `<div class="bub">${c[0]==="Prologue"?"0":c[0]}</div>`;
+        const badge=st==="done"?`<span class="n-badge">✓ cleared</span>`:(st==="open"?`<span class="n-badge" style="color:var(--accent)">▶ play</span>`:"");
+        node.innerHTML=`${bub}<div class="n-body">${badge}<div class="n-t">${c[0]==="Prologue"?"Prologue":"Chapter "+c[0]+(c[0]==="!"?"":"")}: ${c[1]}</div><div class="n-s">${st==="done"?"Story + game complete":st==="open"?"Up next":"Locked"}</div></div>`;
+        if(st!=="locked"){node.querySelector(".n-body").onclick=()=>openRead(c);}
+        else node.querySelector(".n-body").onclick=()=>toast("Clear the game before it to unlock this chapter.");
+        map.appendChild(node);
+      });
+      body.appendChild(map);
+    });
+  }else{
+    const note=el("div","soon-note",`<div class="big">In production</div><div>This series is on the way. Its chapters will appear here as playable story-games, each unlocking the next.</div>`);
+    body.appendChild(note);
+  }
+}
+
+/* ---------------- reading view (sample) ---------------- */
+function openRead(c){
+  curChapter=c;
+  const titleNum=c[0]==="Prologue"?"Prologue":("Chapter "+c[0]);
+  const isCh1 = c[0]==="1";
+  const isPrologue = c[0]==="Prologue";
+  $("#scr-read").innerHTML=`
+   <button class="back" onclick="goBack()"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg> ${curBook.title} · Series ${curSeries}</button>
+   <div class="crumb"><button onclick="show('scr-home',false);resetStack()">Dev Worlds</button> / <button onclick="openBook('${curBook.id}')">${curBook.title}</button> / Series ${curSeries} / ${titleNum}</div>
+   <div class="read">
+     <div class="r-no">${curBook.world.toUpperCase()} · ${titleNum.toUpperCase()}</div>
+     <h1>${c[1]}</h1>
+     <div class="r-world">Backend · Series 1</div>
+     <h3>The story</h3>
+     <p class="drop">${isCh1?
+       `The post office smelled of dust and old ink. A long wooden counter. Pots of stubby pencils. Stacks of blank envelopes. And at the far end, behind thick glass, sat the clerk — faceless, patient, a rubber stamp resting under one grey hand.`:
+       `This is a sample of how a chapter reads. Each one opens with a vivid scene you can picture like a film, tense and funny by turns, written so the concept underneath lands without you noticing you're learning it.`}</p>
+     <p>${isCh1?
+       `Six players had come in, and the door had locked behind them. Above the glass, a screen flickered awake, and the rules began to glow.`:
+       `The full chapters run long — story, diagram, a Survivor's Notebook, and the game — all at the quality you've already seen in the preview.`}</p>
+     <figure class="diag">
+       <svg viewBox="0 0 440 120" role="img" aria-label="A client sends a request to a server and gets a response.">
+         <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+         <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+         <rect x="20" y="34" width="60" height="52" rx="8"/><text x="50" y="104" text-anchor="middle" font-family="Patrick Hand" font-size="13" fill="currentColor" stroke="none">client</text>
+         <path d="M86 50 H250" marker-end="url(#ar)"/><text x="168" y="44" text-anchor="middle" font-family="Patrick Hand" font-size="13" fill="currentColor" stroke="none">request</text>
+         <path d="M250 74 H86" marker-end="url(#ar)"/><text x="168" y="92" text-anchor="middle" font-family="Patrick Hand" font-size="13" fill="currentColor" stroke="none">response</text>
+         <rect x="256" y="30" width="70" height="60" rx="4"/><text x="291" y="104" text-anchor="middle" font-family="Patrick Hand" font-size="13" fill="currentColor" stroke="none">server</text>
+         <ellipse cx="392" cy="48" rx="22" ry="8"/><path d="M370 48 V82 A22 8 0 0 0 414 82 V48"/><text x="392" y="104" text-anchor="middle" font-family="Patrick Hand" font-size="12" fill="currentColor" stroke="none">data</text>
+         </g>
+       </svg>
+       <figcaption>Every backend conversation has this shape: ask, work it out, answer.</figcaption>
+     </figure>
+     <div class="nb"><h4>Survivor's notebook: HTTP</h4><p style="margin:10px 0 0">The real concept, its proper name, and its trade-offs — taught so clearly that something normally intimidating ends up feeling simple.</p></div>
+     <div class="play-cta">
+       ${isPrologue
+         ? `<div class="p-k">NO GAME HERE — JUST STEP IN</div>
+            <div class="p-t">BEGIN: THE SILENT CITY</div>
+            <button class="bigbtn" onclick="completePrologue()">Step into the city ▸</button>`
+         : `<div class="p-k">WHEN YOU'RE READY</div>
+            <div class="p-t">GAME: ${c[1].toUpperCase()}</div>
+            <button class="bigbtn" onclick="openGame('${c[1].replace(/'/g,"")}')">Enter the game ▸</button>`}
+     </div>
+   </div>`;
+  show("scr-read");
+}
+
+/* ---------------- game mock ---------------- */
+function openGame(title){
+  $("#scr-game").innerHTML=`
+   <button class="back" onclick="goBack()"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg> Back to the story</button>
+   <div class="gamewrap">
+     <div class="ghud">
+       <button class="g-x" onclick="goBack()">Leave</button>
+       <div class="g-title">GAME · ${title.toUpperCase()}</div>
+       <div class="g-life">♥♥♥</div>
+       <div class="g-time">5:00</div>
+     </div>
+     <div class="gbody">
+       <div class="g-sit">Situation 1 of 3 — a problem the story never set</div>
+       <div class="g-scn">The curfew sign must read <b>exactly 21:00</b>. Yesterday you used <b>POST</b> and the city woke up with <b>two</b> curfews fighting each other. Set it right this time, so there's still only one.</div>
+       <button class="gopt" data-ok="1">PUT /curfew — replace the one curfew with 21:00</button>
+       <button class="gopt">POST /curfew — add a curfew set to 21:00</button>
+       <button class="gopt">GET /curfew — read the current curfew</button>
+       <div class="gfb" id="gfb"></div>
+       <button class="dayo" onclick="document.getElementById('gfb').innerHTML='<span style=color:#ffe08a>Dayo:</span> You don\\'t want a SECOND curfew. Which action REPLACES a thing, and lands the same however many times you do it?'">Ask Dayo for a hint</button>
+     </div>
+   </div>
+   <p class="sub" style="text-align:center;margin-top:16px;font-size:14px">This is a sample of the game screen. Real games run fully, with scoring and three lives.</p>`;
+  $$("#scr-game .gopt").forEach(btn=>btn.onclick=()=>{
+    $$("#scr-game .gopt").forEach(x=>x.disabled=true);
+    const ok=btn.dataset.ok;
+    btn.classList.add(ok?"right":"wrong");
+    $("#gfb").innerHTML=ok
+      ? `<span class="ok">Right.</span> PUT replaces the thing with your version — do it once or ten times, you get a single curfew at 21:00. POST kept adding new ones.`
+      : `<span class="no">Not quite.</span> That won't leave exactly one curfew reading 21:00. Think about which action replaces rather than adds.`;
+    if(ok){
+      $("#gfb").innerHTML+=` <span style="color:#9a948a">(In the real game you'd move to Situation 2 — here, let's skip to the win.)</span>`;
+      setTimeout(showGameClear,900);
+    }
+  });
+  show("scr-game");
+}
+function showGameClear(){
+  const ch=curChapter?curChapter[2]:null;
+  if(ch)progressStore.clearChapter("backend",1,ch);
+  refreshChrome();renderShelf();renderMe();
+  const firstTime=progressStore.firstClearPending();
+  const allDone=BACKEND_S1_ORDER.every(x=>progressStore.isCleared("backend",1,x));
+  const nextOpen=progressStore.currentChapter("backend",1,BACKEND_S1_ORDER);
+  const nextTuple=chapterById(nextOpen);
+  const backBtn=`<button class="back" onclick="returnToBook()"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg> Back to the map</button>`;
+  if(firstTime){
+    progressStore.markFirstClearShown();
+    $("#scr-game").innerHTML=`${backBtn}
+     <div class="gclear">
+       <div class="gc-badge">✦ GAME CLEAR ✦</div>
+       <div class="gc-ttl">TTL +12:00:00</div>
+       <p class="gc-story">You made it out of your first game alive — <b>Victoria's impressed.</b></p>
+       <div class="gc-sync">
+         <div class="gc-k">Before you go deeper…</div>
+         <p>Sign in to save your progress and continue on any device — so the city can't take it from you.</p>
+         <button class="google-btn" onclick="startSignIn()"><span class="gmark">G</span> Continue with Google</button>
+         <button class="guest-link" onclick="returnToBook()">Maybe later — keep playing as a guest</button>
+         <div class="once-note">Your progress is already saved on this device. Signing in just carries it across any device you use.</div>
+       </div>
+     </div>`;
+  }else{
+    const nextLine=allDone
+      ? "You've cleared every game in Series 1. 🎉"
+      : (nextTuple?`Next up: ${nextTuple[0]==="!"?"the Finale":(nextTuple[0]==="Prologue"?"the Prologue":"Chapter "+nextTuple[0])} — ${nextTuple[1]}.`:"");
+    $("#scr-game").innerHTML=`${backBtn}
+     <div class="gclear">
+       <div class="gc-badge">✦ GAME CLEAR ✦</div>
+       <div class="gc-ttl">TTL +12:00:00</div>
+       <p class="gc-story">Chapter cleared — and the next door just unlocked.</p>
+       <div class="gc-sync">
+         <div class="gc-k">${allDone?"Series 1 complete":"Keep going"}</div>
+         <p>${nextLine}</p>
+         <button class="google-btn" onclick="returnToBook()">Back to the map ▸</button>
+       </div>
+     </div>`;
+  }
+  $("#stage").scrollTop=0;
+}
+
+/* ---------------- nav ---------------- */
+function goBack(){ navStack.pop(); const prev=navStack[navStack.length-1]||"scr-home"; show(prev,false); }
+function resetStack(){navStack=["scr-home"];}
+$("#nav").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const tab=b.dataset.tab;
+  if(tab==="home"){resetStack();show("scr-home",false);}
+  if(tab==="allshelf"){show("scr-allshelf");}
+  if(tab==="me"){renderMe();show("scr-me");}
+  if(tab==="about"){renderAboutWorlds();show("scr-about");}
+  if(tab==="search"){resetStack();show("scr-home",false);setTimeout(()=>$("#search").focus(),50);}
+});
+$("#search").addEventListener("input",e=>renderShelf(e.target.value));
+$("#continueCard").onclick=()=>{
+  const cur=progressStore.currentChapter("backend",1,BACKEND_S1_ORDER);
+  const tuple=chapterById(cur)||ACTS[1][0];
+  navStack=["scr-home"];openBook("backend");openRead(tuple);
+};
+$("#meCard")&&($("#meCard").onclick=()=>openBook("backend"));
+$("#themeBtn").onclick=()=>{
+  const r=document.documentElement;
+  const cur=r.getAttribute("data-theme");
+  const next = cur==="dark"?"light":(cur==="light"?"dark":(matchMedia("(prefers-color-scheme: dark)").matches?"light":"dark"));
+  r.setAttribute("data-theme",next);
+};
+/* ---------- progress-driven UI refreshers ---------- */
+function refreshChrome(){
+  const st=progressStore.getStreak();
+  const chip=$("#streakChip"),cnt=$("#streakCount");
+  if(cnt)cnt.textContent=st.count;
+  if(chip)chip.style.display=st.count<1?"none":"flex";
+  const cur=progressStore.currentChapter("backend",1,BACKEND_S1_ORDER);
+  const tuple=chapterById(cur)||ACTS[1][0];
+  const label=tuple[0]==="Prologue"?"Backend · Prologue":(tuple[0]==="!"?"Backend · Finale":"Backend · Chapter "+tuple[0]);
+  const t=$("#contT"),s=$("#contS");
+  if(t)t.textContent=label;
+  if(s)s.textContent=tuple[1];
+}
+function renderMe(){
+  const order=BACKEND_S1_ORDER;
+  const cleared=progressStore.clearedCount("backend",1,order);
+  const games=order.filter(ch=>ch!=="prologue"&&progressStore.isCleared("backend",1,ch)).length;
+  const st=progressStore.getStreak();
+  const mp=$("#meProgress");if(mp)mp.textContent=cleared+" of "+BACKEND_S1_TOTAL+" chapters cleared · Series 1";
+  const g=$("#statGames");if(g)g.textContent=games;
+  const s=$("#statStreak");if(s)s.textContent=st.count;
+  const w=$("#statWorlds");if(w)w.textContent=cleared>0?1:0;
+  renderAccount();
+  renderBadges();
+}
+/* ---------- account (sign in / out / delete) ---------- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function renderAccount(){
+  const a=$("#acct");if(!a)return;
+  const u=progressStore.getUser();
+  const sub=$("#meSub");
+  if(sub)sub.textContent=u?"Progress saves automatically and follows you to any device.":"Progress saves automatically on this device. Sign in to carry it to any device.";
+  if(!u){
+    a.innerHTML=`<div class="ac-av">?</div>
+      <div class="ac-body"><div class="ac-k">Playing as a guest</div><div class="ac-s">Saved on this device only</div></div>
+      <button class="google-btn" onclick="startSignIn()"><span class="gmark">G</span> Sign in</button>`;
+    return;
+  }
+  const st=progressStore.getSyncStatus();
+  const line={syncing:"Syncing…",synced:"✓ Synced across your devices",offline:"Offline — saved here, will sync later"}[st]||"Signed in";
+  const av=/^https:\/\//.test(u.avatar)?`<img src="${esc(u.avatar)}" alt="" referrerpolicy="no-referrer">`:esc((u.name||"?")[0].toUpperCase());
+  a.innerHTML=`<div class="ac-av">${av}</div>
+    <div class="ac-body"><div class="ac-k">${esc(u.name)}</div><div class="ac-s${st==="synced"?" ok":""}">${line}</div></div>
+    <div class="ac-links"><button onclick="doSignOut()">Sign out</button><button class="danger" onclick="doDeleteAccount()">Delete account</button></div>`;
+}
+async function startSignIn(){
+  const ok=await progressStore.signInWithGoogle(); // leaves the page on success
+  if(!ok)toast("Sign-in is napping right now — your progress is still saved on this device.");
+}
+async function doSignOut(){
+  await progressStore.signOut();
+  toast("Signed out. Your progress is safe in your account.");
+}
+async function doDeleteAccount(){
+  if(!confirm("Delete your Dev Worlds account and ALL your progress? This can't be undone."))return;
+  const ok=await progressStore.deleteAccount();
+  toast(ok?"Account deleted. Everything's gone — you're a guest again.":"Couldn't delete right now — please try again when you're online.");
+}
+// redraw everything that shows progress (called when cloud data or sign-in state changes)
+function refreshAll(){
+  refreshChrome();renderShelf($("#search").value);renderMe();
+  if(curBook&&$("#scr-book").classList.contains("on"))renderSeries();
+}
+function renderBadges(){
+  const defs=[["✉️","First Envelope","sealed-envelope"],["🗺️","Oracle Climber","address-oracle"],["🌉","Bridge Crosser","handshake-bridge"],["🍽️","Menu Writer","menu-hall"]];
+  const w=$("#badges");if(!w)return;w.innerHTML="";
+  defs.forEach(([e,t,ch])=>{
+    const earned=progressStore.isCleared("backend",1,ch);
+    const d=el("div",null,`<div style="font-size:28px">${earned?e:"🔒"}</div><div style="font-family:var(--type);font-size:10px;color:var(--muted);text-align:center;max-width:70px">${earned?t:"Locked"}</div>`);
+    d.style.cssText="display:flex;flex-direction:column;align-items:center;gap:4px;opacity:"+(earned?1:.45);
+    w.appendChild(d);
+  });
+  const more=el("div",null,`<div style="font-size:28px">✦</div><div style="font-family:var(--type);font-size:10px;color:var(--muted);text-align:center;max-width:70px">More to come</div>`);
+  more.style.cssText="display:flex;flex-direction:column;align-items:center;gap:4px;opacity:.45";
+  w.appendChild(more);
+}
+function completePrologue(){
+  progressStore.clearChapter("backend",1,"prologue");
+  refreshChrome();renderShelf();renderMe();
+  toast("Prologue complete — Chapter 1 is open.");
+  navStack=["scr-home"];openBook("backend");
+}
+function returnToBook(){ navStack=["scr-home"];openBook("backend"); }
+function renderAboutWorlds(){
+  const w=$("#aboutWorlds");if(!w||w.childElementCount)return;
+  BOOKS.forEach(b=>{
+    const d=el("div","wmini");
+    d.innerHTML=`<div class="wm-cov t-${b.theme}">${MOTIF[b.theme]}</div><div class="wm-t">${b.title}</div><div class="wm-w">${b.world}</div>`;
+    w.appendChild(d);
+  });
+}
+/* init */
+progressStore.onChange(refreshAll);
+progressStore.onAuthChange((user,info)=>{
+  refreshAll();
+  if(user&&info.justSignedIn)toast("Signed in — your progress is synced.");
+});
+progressStore.init({legacyIds:LEGACY_IDS});
+renderShelf();resetStack();refreshChrome();renderMe();renderAboutWorlds();
+</script>
