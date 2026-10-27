@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy · Dev Worlds</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Patrick+Hand&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f6eeda;--card:#fffaf0;--ink:#241f1a;--muted:#6c6253;--line:#e3d6ba;--accent:#e4572e;
+  --hand:"Patrick Hand","Comic Sans MS",cursive;
+  --disp:"Luckiest Guy","Patrick Hand",cursive;
+  --type:"Special Elite","Courier New",monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  color-scheme:dark;--paper:#1a1712;--card:#241f18;--ink:#f0e7d6;--muted:#a89a80;--line:#39311f;
+}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#1a1712;--card:#241f18;--ink:#f0e7d6;--muted:#a89a80;--line:#39311f;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--hand);font-size:18px;line-height:1.55}
+main{max-width:680px;margin:0 auto;padding:24px 16px 48px}
+.back{display:inline-block;border:2px solid var(--line);background:var(--card);border-radius:11px 8px 12px 9px;padding:7px 13px;color:var(--ink);text-decoration:none;font-size:16px}
+h1{font-family:var(--disp);font-weight:400;font-size:32px;margin:18px 0 2px}
+.date{font-family:var(--type);font-size:12px;color:var(--muted);margin:0 0 18px}
+h2{font-family:var(--disp);font-weight:400;font-size:20px;margin:26px 0 6px}
+p,li{margin:0 0 10px}
+ul{padding-left:22px;margin:0 0 10px}
+a{color:var(--accent)}
+.card{border:2px solid var(--line);border-radius:14px 10px 15px 9px;background:var(--card);padding:14px 16px;margin:18px 0}
+</style>
+<main>
+  <a class="back" href="./">‹ Back to Dev Worlds</a>
+  <h1>Privacy</h1>
+  <p class="date">Last updated: October 2026</p>
+
+  <div class="card">The short version: we keep only what we need to save your progress, we never sell or share it, and you can delete everything yourself at any time.</div>
+
+  <h2>Playing as a guest</h2>
+  <p>If you don't sign in, your progress (which chapters you've cleared and your day streak) is saved only in your own browser, on your device. It never reaches us.</p>
+
+  <h2>If you sign in with Google</h2>
+  <p>Signing in is optional. It lets your progress follow you between devices. When you sign in, Google shares these with us, and this is all we keep:</p>
+  <ul>
+    <li>your Google account ID, email address, name and profile picture</li>
+    <li>your learning progress: which chapters you've cleared and when, and your day streak</li>
+  </ul>
+  <p>We never see or store your Google password. We don't use your information for advertising, we don't track you around the web, and we don't sell or share it with anyone.</p>
+
+  <h2>Where it's stored</h2>
+  <p>Signed-in progress is stored with <a href="https://supabase.com/privacy" rel="noopener">Supabase</a>, our database provider, and protected so that each account can only read its own data. The website is hosted by <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare</a>, which handles ordinary technical information (like IP addresses) to deliver the site and keep it secure.</p>
+  <p>Your browser's local storage holds a copy of your progress and your sign-in session so the site works instantly and offline. We don't use advertising or tracking cookies.</p>
+
+  <h2>Your choices</h2>
+  <ul>
+    <li><b>Sign out</b> any time from the <b>Me</b> tab. This also clears the copy of your progress on that device; it stays safe in your account.</li>
+    <li><b>Delete your account</b> from the <b>Me</b> tab. This immediately and permanently removes your account and all of your progress from our database.</li>
+    <li>You can also remove Dev Worlds' access from your Google account at <a href="https://myaccount.google.com/connections" rel="noopener">myaccount.google.com/connections</a>.</li>
+  </ul>
+
+  <h2>Contact</h2>
+  <p>Questions about your data, or want us to delete it for you? Email <a href="mailto:devworlds.team@gmail.com">devworlds.team@gmail.com</a>.</p>
+
+  <h2>Changes</h2>
+  <p>If this policy changes, we'll update it on this page and change the date at the top.</p>
+</main>
+</html>
